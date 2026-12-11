@@ -20,9 +20,12 @@ CREATE TABLE medicament (
     nom VARCHAR(100) NOT NULL,
     prix DECIMAL(10, 2) NOT NULL,
     quantite_stock INT NOT NULL DEFAULT 0,
+    date_peremption DATE NULL,
+    fournisseur_nom VARCHAR(100) NULL,
     fournisseur_id INT,
     FOREIGN KEY (fournisseur_id) REFERENCES fournisseur(id) ON DELETE SET NULL
 );
+
 
 CREATE TABLE commande (
     id INT AUTO_INCREMENT PRIMARY KEY,
