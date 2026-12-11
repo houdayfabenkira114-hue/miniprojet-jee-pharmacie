@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.pharmacie.model.Commande;
+import com.pharmacie.model.Medicament;
+import com.pharmacie.model.Utilisateur;
 import com.pharmacie.util.DBConnection;
 
 public class CommandeDaoJdbc implements CommandeDao {
@@ -27,6 +29,36 @@ public class CommandeDaoJdbc implements CommandeDao {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de l'ajout de la commande", e);
+        }
+    }
+
+    @Override
+    public void enregistrerCommande(int utilisateurId, int medicamentId, int quantite, double total) {
+        String sqlInsert = "INSERT INTO commande (utilisateur_id, medicament_id, quantite, total) VALUES (?, ?, ?, ?)";
+        String sqlUpdateStock = "UPDATE medicament SET quantite_stock = quantite_stock - ? WHERE id = ?";
+
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement psInsert = conn.prepareStatement(sqlInsert);
+                 PreparedStatement psStock = conn.prepareStatement(sqlUpdateStock)) {
+
+                psInsert.setInt(1, utilisateurId);
+                psInsert.setInt(2, medicamentId);
+                psInsert.setInt(3, quantite);
+                psInsert.setDouble(4, total);
+                psInsert.executeUpdate();
+
+                psStock.setInt(1, quantite);
+                psStock.setInt(2, medicamentId);
+                psStock.executeUpdate();
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de l'enregistrement de la commande", e);
         }
     }
 
@@ -77,6 +109,21 @@ public class CommandeDaoJdbc implements CommandeDao {
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la suppression de la commande", e);
         }
+    }
+
+    @Override
+    public List<Medicament> findAllMedicaments() {
+        return new MedicamentDaoJdbc().listerTous();
+    }
+
+    @Override
+    public Medicament findMedicamentById(int id) {
+        return new MedicamentDaoJdbc().trouverParId(id);
+    }
+
+    @Override
+    public Utilisateur authentifier(String login, String password) {
+        return new UtilisateurDaoJdbc().authentifier(login, password);
     }
 
     private Commande mapResultSetToCommande(ResultSet rs) throws SQLException {
