@@ -12,8 +12,7 @@ import java.io.IOException;
 
 @WebServlet("/commande")
 public class CommandeServlet extends HttpServlet {
-	private static final long serialVersionUID = 1L;
-
+    private static final long serialVersionUID = 1L;
 
     private final CommandeService commandeService = new CommandeServiceImpl();
 
@@ -21,7 +20,18 @@ public class CommandeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
+            String action = request.getParameter("action");
+            if ("supprimer".equals(action)) {
+                String idStr = request.getParameter("id");
+                if (idStr != null && !idStr.isEmpty()) {
+                    commandeService.supprimerCommande(Integer.parseInt(idStr));
+                }
+                response.sendRedirect(request.getContextPath() + "/commande?ok=1");
+                return;
+            }
+
             request.setAttribute("medicaments", commandeService.listerMedicaments());
+            request.setAttribute("commandes", commandeService.listerCommandes());
             request.getRequestDispatcher("/WEB-INF/jsp/commande.jsp").forward(request, response);
         } catch (Exception e) {
             throw new ServletException("Erreur chargement commande", e);
@@ -50,4 +60,3 @@ public class CommandeServlet extends HttpServlet {
         }
     }
 }
-
