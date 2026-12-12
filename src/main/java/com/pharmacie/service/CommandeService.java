@@ -8,4 +8,7 @@ public interface CommandeService {
     Utilisateur login(String login, String password) throws Exception;
     List<Medicament> listerMedicaments() throws Exception;
     void passerCommande(int utilisateurId, int medicamentId, int quantite) throws Exception;
+    java.util.List<com.pharmacie.model.Commande> listerCommandes();
+    void supprimerCommande(int id);
+
 }

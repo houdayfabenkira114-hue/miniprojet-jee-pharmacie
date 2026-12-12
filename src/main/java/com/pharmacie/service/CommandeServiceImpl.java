@@ -46,4 +46,14 @@ public class CommandeServiceImpl implements CommandeService {
         double total = med.getPrix() * quantite;
         commandeDao.enregistrerCommande(utilisateurId, medicamentId, quantite, total);
     }
+    @Override
+    public java.util.List<com.pharmacie.model.Commande> listerCommandes() {
+        return commandeDao.listerToutes();
+    }
+
+    @Override
+    public void supprimerCommande(int id) {
+        commandeDao.supprimer(id);
+    }
+
 }
